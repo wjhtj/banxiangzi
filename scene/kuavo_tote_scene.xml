@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="kuavo_project_a_tote_scene">
+  <compiler angle="radian" meshdir="../robots/biped_s45/meshes/" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="5" />
+  <size njmax="2000" nconmax="400" />
+
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.32 0.32 0.32" specular="0.15 0.15 0.15" />
+    <rgba haze="0.15 0.22 0.30 1" />
+    <global offwidth="1280" offheight="960" />
+    <quality shadowsize="2048" />
+  </visual>
+
+  <default>
+    <joint limited="true" armature="0.05" damping="0.1" frictionloss="0.02" />
+    <motor ctrllimited="true" ctrlrange="-100 100" />
+    <equality solref="0.005 1" />
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.82 0.88 0.94" rgb2="0.48 0.56 0.66" width="512" height="512" />
+    <texture name="floor_tex" type="2d" builtin="checker" rgb1="0.78 0.80 0.82" rgb2="0.72 0.74 0.77" width="512" height="512" />
+    <material name="floor_mat" texture="floor_tex" texrepeat="12 12" reflectance="0.08" />
+
+    <material name="rack_steel" rgba="0.22 0.25 0.29 1" specular="0.4" shininess="0.4" />
+    <material name="rack_deck" rgba="0.74 0.76 0.78 1" specular="0.15" shininess="0.2" />
+    <material name="workbench_top" rgba="0.82 0.78 0.70 1" specular="0.1" shininess="0.15" />
+    <material name="workbench_frame" rgba="0.28 0.31 0.35 1" specular="0.3" shininess="0.3" />
+    <material name="tote_blue" rgba="0.08 0.36 0.84 1" specular="0.2" shininess="0.25" />
+    <material name="tote_blue_dark" rgba="0.05 0.24 0.60 1" specular="0.15" shininess="0.2" />
+    <material name="tote_grip_zone" rgba="0.58 0.76 0.96 1" specular="0.1" shininess="0.1" />
+    <material name="place_zone_mat" rgba="0.16 0.68 0.34 1" specular="0.05" />
+    <material name="safety_yellow" rgba="0.92 0.76 0.12 1" />
+
+    <!-- Official Kuavo biped_s45 STL meshes -->
+    <mesh name="torso" file="torso.STL" />
+    <mesh name="l_leg_roll" file="l_leg_roll.STL" />
+    <mesh name="l_leg_yaw" file="l_leg_yaw.STL" />
+    <mesh name="l_leg_pitch" file="l_leg_pitch.STL" />
+    <mesh name="l_knee" file="l_knee.STL" />
+    <mesh name="l_foot_pitch" file="l_foot_pitch.STL" />
+    <mesh name="l_foot_roll" file="l_foot_roll.STL" />
+    <mesh name="r_leg_roll" file="r_leg_roll.STL" />
+    <mesh name="r_leg_yaw" file="r_leg_yaw.STL" />
+    <mesh name="r_leg_pitch" file="r_leg_pitch.STL" />
+    <mesh name="r_knee" file="r_knee.STL" />
+    <mesh name="r_foot_pitch" file="r_foot_pitch.STL" />
+    <mesh name="r_foot_roll" file="r_foot_roll.STL" />
+    <mesh name="l_arm_pitch" file="l_arm_pitch.STL" />
+    <mesh name="l_arm_roll" file="l_arm_roll.STL" />
+    <mesh name="l_arm_yaw" file="l_arm_yaw.STL" />
+    <mesh name="l_forearm" file="l_forearm.STL" />
+    <mesh name="l_hand_yaw" file="l_hand_yaw.STL" />
+    <mesh name="l_hand_roll" file="l_hand_roll.STL" />
+    <mesh name="l_hand_pitch" file="l_hand_pitch.STL" />
+    <mesh name="r_arm_pitch" file="r_arm_pitch.STL" />
+    <mesh name="r_arm_roll" file="r_arm_roll.STL" />
+    <mesh name="r_arm_yaw" file="r_arm_yaw.STL" />
+    <mesh name="r_forearm" file="r_forearm.STL" />
+    <mesh name="r_hand_yaw" file="r_hand_yaw.STL" />
+    <mesh name="r_hand_roll" file="r_hand_roll.STL" />
+    <mesh name="r_hand_pitch" file="r_hand_pitch.STL" />
+    <mesh name="head_yaw" file="head_yaw.STL" />
+    <mesh name="head_pitch" file="head_pitch.STL" />
+    <mesh name="camera" file="camera.STL" />
+  </asset>
+
+  <worldbody>
+    <!-- Studio / factory lighting -->
+    <light pos="0.8 0.5 3.4" dir="-0.1 -0.1 -1.0" diffuse="0.65 0.65 0.65" specular="0.08 0.08 0.08" castshadow="true" />
+    <light pos="2.2 -1.2 3.0" dir="-0.3 0.2 -1.0" diffuse="0.38 0.38 0.38" specular="0.05 0.05 0.05" castshadow="false" />
+
+    <!-- Industrial floor -->
+    <geom name="floor" type="plane" size="8 8 0.05" material="floor_mat" contype="1" conaffinity="15" friction="1.0 0.02 0.01" />
+
+    <!-- Home start marker on floor (amber so blue is unique to the tote box) -->
+    <site name="HOME_POINT" pos="0.0 0.0 0.002" type="cylinder" size="0.22 0.002" rgba="0.88 0.52 0.15 0.55" />
+
+    <!-- Unobstructed carrying corridor safety floor markings -->
+    <geom name="corridor_lane_1" type="box" size="0.65 0.025 0.001" pos="0.65 0.35 0.001" material="safety_yellow" contype="0" conaffinity="0" />
+    <geom name="corridor_lane_2" type="box" size="0.025 0.65 0.001" pos="-0.42 -0.65 0.001" material="safety_yellow" contype="0" conaffinity="0" />
+    <geom name="corridor_lane_3" type="box" size="0.025 0.55 0.001" pos="1.28 -0.60 0.001" material="safety_yellow" contype="0" conaffinity="0" />
+
+    <!-- External scene cameras -->
+    <!-- Global overhead workcell camera covering HOME_POINT, material_rack, corridor, and workbench -->
+    <camera name="global_camera" pos="0.65 -0.60 4.05" xyaxes="1 0 0 0 1 0" fovy="52" />
+    <!-- Auxiliary angled overhead rack camera (per Project A spec) -->
+    <camera name="shelf_aux_camera" pos="0.85 0.65 1.85" xyaxes="-0.68 -0.73 0.0  0.50 -0.47 0.72" fovy="52" />
+    <!-- Wide workcell overview camera for demo recording -->
+    <camera name="overview_camera" pos="-1.75 1.65 2.15" xyaxes="-0.67 -0.74 0.0  0.34 -0.31 0.89" fovy="48" />
+    <!-- Rack front-side closeup camera for inspection -->
+    <camera name="closeup_camera" pos="0.55 1.35 1.35" xyaxes="-0.78 -0.62 0.0  0.18 -0.22 0.96" fovy="45" />
+
+    <!-- Kuavo 4 Pro Humanoid Robot (Free-Floating <freejoint/> for I-BFM RL Control) -->
+    <include file="../robots/kuavo_s45_free.xml" />
+
+    <!-- Two-Tier Material Rack (两层原料架) at x=1.65, y=0.0, front face at x=1.40, width 1.14m -->
+    <body name="material_rack" pos="1.65 0.0 0.0">
+      <!-- 4 corner steel posts (wide 1.14m industrial bay for collision-free dual-arm reach under perturbation) -->
+      <geom name="rack_post_fl" type="box" size="0.022 0.022 0.72" pos="-0.228  0.548 0.72" material="rack_steel" contype="1" conaffinity="15" />
+      <geom name="rack_post_fr" type="box" size="0.022 0.022 0.72" pos="-0.228 -0.548 0.72" material="rack_steel" contype="1" conaffinity="15" />
+      <geom name="rack_post_bl" type="box" size="0.022 0.022 0.72" pos=" 0.228  0.548 0.72" material="rack_steel" contype="1" conaffinity="15" />
+      <geom name="rack_post_br" type="box" size="0.022 0.022 0.72" pos=" 0.228 -0.548 0.72" material="rack_steel" contype="1" conaffinity="15" />
+
+      <!-- Top perimeter beams at z=1.42 -->
+      <geom name="rack_top_back"  type="box" size="0.02 0.57 0.02" pos=" 0.23  0.0  1.42" material="rack_steel" contype="0" conaffinity="0" />
+      <geom name="rack_top_left"  type="box" size="0.25 0.02 0.02" pos=" 0.0   0.55 1.42" material="rack_steel" contype="0" conaffinity="0" />
+      <geom name="rack_top_right" type="box" size="0.25 0.02 0.02" pos=" 0.0  -0.55 1.42" material="rack_steel" contype="0" conaffinity="0" />
+      <!-- Rear safety stop rail behind upper shelf -->
+      <geom name="rack_backstop"  type="box" size="0.012 0.55 0.03" pos="0.24 0.0 0.87" material="rack_steel" contype="1" conaffinity="15" />
+
+      <!-- Lower Shelf Deck (Tier 1): top surface at z=0.36 -->
+      <geom name="rack_lower_deck" type="box" size="0.244 0.564 0.015" pos="0.0 0.0 0.345" material="rack_deck" contype="1" conaffinity="15" friction="0.9 0.02 0.01" />
+      <!-- Decorative non-blue storage box on lower tier (grey/amber, won't confuse blue detector) -->
+      <geom name="lower_spare_box" type="box" size="0.13 0.17 0.08" pos="0.0 -0.18 0.44" rgba="0.62 0.56 0.46 1" contype="1" conaffinity="15" />
+
+      <!-- Upper Shelf Deck (Tier 2): top surface at z=0.82 -->
+      <geom name="rack_upper_deck" type="box" size="0.244 0.564 0.015" pos="0.0 0.0 0.805" material="rack_deck" contype="1" conaffinity="15" friction="0.9 0.02 0.01" />
+      <site name="RACK_UPPER_CENTER" pos="-0.09 0.0 0.82" size="0.01" rgba="1 0.5 0 0" />
+    </body>
+
+    <!-- Blue Tote Box (蓝色周转箱, free rigid body): 0.24m(X) x 0.32m(Y) x 0.16m(Z), 1.2kg -->
+    <body name="tote_box" pos="1.56 0.0 0.90">
+      <freejoint name="tote_freejoint" />
+      <inertial pos="0 0 -0.008" mass="1.2" diaginertia="0.012 0.008 0.016" />
+
+      <!-- Main solid collision body (contype=63 contacts floor/rack/table 1, palms 8, chest 16, forearms 32) -->
+      <geom name="tote_body_col" type="box" size="0.12 0.16 0.08" material="tote_blue"
+            contype="63" conaffinity="63" condim="4" friction="1.8 0.05 0.02"
+            solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+
+      <!-- Visual details: darker inner hollow recess & reinforced top rim -->
+      <geom name="tote_inner_dark" type="box" size="0.102 0.142 0.004" pos="0 0 0.078" material="tote_blue_dark" contype="0" conaffinity="0" />
+      <!-- Designated left/right hand contact markers on +-Y sides (箱体两侧预留双手接触位置) -->
+      <geom name="tote_grip_left"  type="box" size="0.055 0.003 0.045" pos="0  0.161 0.0" material="tote_grip_zone" contype="0" conaffinity="0" />
+      <geom name="tote_grip_right" type="box" size="0.055 0.003 0.045" pos="0 -0.161 0.0" material="tote_grip_zone" contype="0" conaffinity="0" />
+
+      <site name="tote_center" pos="0 0 0" size="0.012" rgba="1 1 0 0" />
+      <site name="tote_grasp_left"  pos="0  0.16 0" size="0.01" rgba="0 1 0 0" />
+      <site name="tote_grasp_right" pos="0 -0.16 0" size="0.01" rgba="1 0 0 0" />
+    </body>
+
+    <!-- Target Workbench (目标工作台) at x=0.0, y=-1.65, front edge at y=-1.35, top at z=0.80 -->
+    <body name="workbench" pos="0.0 -1.65 0.0">
+      <!-- Tabletop: 1.00m(X) x 0.60m(Y) x 0.04m(Z), top at z=0.80 -->
+      <geom name="workbench_top_geom" type="box" size="0.50 0.30 0.02" pos="0 0 0.78" material="workbench_top"
+            contype="1" conaffinity="15" friction="1.2 0.03 0.01" />
+      <!-- 4 Legs -->
+      <geom name="wb_leg_1" type="box" size="0.025 0.025 0.38" pos="-0.45  0.25 0.38" material="workbench_frame" contype="1" conaffinity="15" />
+      <geom name="wb_leg_2" type="box" size="0.025 0.025 0.38" pos=" 0.45  0.25 0.38" material="workbench_frame" contype="1" conaffinity="15" />
+      <geom name="wb_leg_3" type="box" size="0.025 0.025 0.38" pos="-0.45 -0.25 0.38" material="workbench_frame" contype="1" conaffinity="15" />
+      <geom name="wb_leg_4" type="box" size="0.025 0.025 0.38" pos=" 0.45 -0.25 0.38" material="workbench_frame" contype="1" conaffinity="15" />
+      <!-- Lower stretcher bar -->
+      <geom name="wb_bar_1" type="box" size="0.45 0.02 0.02" pos="0 -0.25 0.22" material="workbench_frame" contype="0" conaffinity="0" />
+      <geom name="wb_bar_2" type="box" size="0.45 0.02 0.02" pos="0  0.25 0.22" material="workbench_frame" contype="0" conaffinity="0" />
+
+      <!-- Target placement zone (CHECK_POSITION) centered at world (0.0, -1.55, 0.80) -->
+      <geom name="place_zone_border" type="box" size="0.24 0.20 0.001" pos="0.0 0.10 0.801" material="safety_yellow" contype="0" conaffinity="0" />
+      <geom name="place_zone_pad"    type="box" size="0.21 0.17 0.0015" pos="0.0 0.10 0.8015" material="place_zone_mat" contype="0" conaffinity="0" />
+      <site name="CHECK_POSITION" pos="0.0 0.10 0.802" size="0.015" rgba="0.1 1.0 0.3 0.0" />
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Official Kuavo 28 torque motors (exact official torque limits, zero artificial base actuators) -->
+    <motor gear="1" joint="leg_l1_joint" name="leg_l1_joint_motor" ctrllimited="true" ctrlrange="-127 127" />
+    <motor gear="1" joint="leg_l2_joint" name="leg_l2_joint_motor" ctrllimited="true" ctrlrange="-22.2 22.2" />
+    <motor gear="1" joint="leg_l3_joint" name="leg_l3_joint_motor" ctrllimited="true" ctrlrange="-72 72" />
+    <motor gear="1" joint="leg_l4_joint" name="leg_l4_joint_motor" ctrllimited="true" ctrlrange="-135 135" />
+    <motor gear="1" joint="leg_l5_joint" name="leg_l5_joint_motor" ctrllimited="true" ctrlrange="-46 46" />
+    <motor gear="1" joint="leg_l6_joint" name="leg_l6_joint_motor" ctrllimited="true" ctrlrange="-30 30" />
+    <motor gear="1" joint="leg_r1_joint" name="leg_r1_joint_motor" ctrllimited="true" ctrlrange="-127 127" />
+    <motor gear="1" joint="leg_r2_joint" name="leg_r2_joint_motor" ctrllimited="true" ctrlrange="-22.2 22.2" />
+    <motor gear="1" joint="leg_r3_joint" name="leg_r3_joint_motor" ctrllimited="true" ctrlrange="-72 72" />
+    <motor gear="1" joint="leg_r4_joint" name="leg_r4_joint_motor" ctrllimited="true" ctrlrange="-135 135" />
+    <motor gear="1" joint="leg_r5_joint" name="leg_r5_joint_motor" ctrllimited="true" ctrlrange="-46 46" />
+    <motor gear="1" joint="leg_r6_joint" name="leg_r6_joint_motor" ctrllimited="true" ctrlrange="-30 30" />
+
+    <motor gear="1" joint="zarm_l1_joint" name="zarm_l1_joint_motor" ctrllimited="true" ctrlrange="-66.67 66.67" />
+    <motor gear="1" joint="zarm_l2_joint" name="zarm_l2_joint_motor" ctrllimited="true" ctrlrange="-75 75" />
+    <motor gear="1" joint="zarm_l3_joint" name="zarm_l3_joint_motor" ctrllimited="true" ctrlrange="-57 57" />
+    <motor gear="1" joint="zarm_l4_joint" name="zarm_l4_joint_motor" ctrllimited="true" ctrlrange="-75 75" />
+    <motor gear="1" joint="zarm_l5_joint" name="zarm_l5_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+    <motor gear="1" joint="zarm_l6_joint" name="zarm_l6_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+    <motor gear="1" joint="zarm_l7_joint" name="zarm_l7_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+
+    <motor gear="1" joint="zarm_r1_joint" name="zarm_r1_joint_motor" ctrllimited="true" ctrlrange="-66.67 66.67" />
+    <motor gear="1" joint="zarm_r2_joint" name="zarm_r2_joint_motor" ctrllimited="true" ctrlrange="-75 75" />
+    <motor gear="1" joint="zarm_r3_joint" name="zarm_r3_joint_motor" ctrllimited="true" ctrlrange="-57 57" />
+    <motor gear="1" joint="zarm_r4_joint" name="zarm_r4_joint_motor" ctrllimited="true" ctrlrange="-75 75" />
+    <motor gear="1" joint="zarm_r5_joint" name="zarm_r5_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+    <motor gear="1" joint="zarm_r6_joint" name="zarm_r6_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+    <motor gear="1" joint="zarm_r7_joint" name="zarm_r7_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+
+    <motor gear="1" joint="zhead_1_joint" name="zhead_1_joint_motor" ctrllimited="true" ctrlrange="-3 3" />
+    <motor gear="1" joint="zhead_2_joint" name="zhead_2_joint_motor" ctrllimited="true" ctrlrange="-14.1 14.1" />
+  </actuator>
+
+  <sensor>
+    <touch name="l_palm_touch" site="l_hand_palm" />
+    <touch name="r_palm_touch" site="r_hand_palm" />
+    <touch name="chest_touch" site="chest_brace_site" />
+    <touch name="l_forearm_touch" site="l_forearm_site" />
+    <touch name="r_forearm_touch" site="r_forearm_site" />
+    <touch name="l_foot_touch" site="l_ft_frame" />
+    <touch name="r_foot_touch" site="r_ft_frame" />
+    <framepos name="tote_gt_pos" objtype="site" objname="tote_center" />
+    <framequat name="tote_gt_quat" objtype="site" objname="tote_center" />
+  </sensor>
+
+  <equality>
+    <!-- Optional grasp assist weld (disabled by default; pure-physics friction grasp is primary) -->
+    <weld name="l_grasp_assist" body1="zarm_l7_link" body2="tote_box" active="false" solref="0.02 1" />
+    <weld name="r_grasp_assist" body1="zarm_r7_link" body2="tote_box" active="false" solref="0.02 1" />
+  </equality>
+</mujoco>

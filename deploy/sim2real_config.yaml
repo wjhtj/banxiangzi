@@ -1,0 +1,56 @@
+# Sim2Real & Closed-Loop Localization Configuration for Kuavo 4 Pro (Project A)
+
+ros:
+  middleware: "auto"  # "auto" | "ros2" | "ros1" | "dry_run"
+  node_name: "kuavo_project_a_sim2real"
+  topics:
+    cmd_vel: "/cmd_vel"                             # geometry_msgs/Twist (m/s, rad/s)
+    arm_traj: "/kuavo_arm_traj"                     # sensor_msgs/JointState (14 joints: 7L + 7R, deg on Kuavo SDK)
+    head_motion: "/robot_head_motion_data"          # kuavo_msgs/robotHeadMotionData (2 joints [yaw, pitch], deg)
+    odom: "/odom"                                   # nav_msgs/Odometry
+    joint_states: "/joint_states"                   # sensor_msgs/JointState
+    head_rgb: "/camera/color/image_raw"             # sensor_msgs/Image (RealSense D435i)
+    head_depth: "/camera/aligned_depth_to_color/image_raw"
+    global_rgb: "/global_camera/color/image_raw"
+    global_depth: "/global_camera/aligned_depth_to_color/image_raw"
+  arm_angle_unit: "deg"       # Official Kuavo /kuavo_arm_traj & /robot_head_motion_data expect degrees
+  head_angle_unit: "deg"
+  control_rate_hz: 100.0
+
+safety:
+  max_vx_mps: 0.45
+  max_vy_mps: 0.22
+  max_wz_rps: 0.75
+  carry_max_vx_mps: 0.30
+  carry_max_vy_mps: 0.14
+  carry_max_wz_rps: 0.48
+  max_arm_joint_rate_rps: 2.20   # Max rad/s slew limit on real arm trajectories
+  watchdog_timeout_s: 0.35       # Zero /cmd_vel if no fresh command within 350 ms
+  geofence_xy: [-0.70, 1.35, -1.55, 0.70]  # [x_min, x_max, y_min, y_max] safe floor zone (m)
+
+ekf:
+  init_cov_diag: [0.004, 0.004, 0.01]
+  process_noise_diag: [0.18, 0.18, 0.35]
+  visual_meas_noise_diag: [0.00015, 0.00015, 0.0004]  # (~1.2 cm std, ~1.1 deg std)
+  visual_update_hz: 10.0
+  mahalanobis_gate_chi2: 50.0
+
+sim_odom_drift:
+  enabled: true
+  linear_scale_error: 0.06       # +6% wheel/foot odometry scale drift
+  yaw_gyro_bias_deg_s: 1.8       # +1.8 deg/s continuous gyro yaw drift
+  vel_noise_std: [0.015, 0.015, 0.025]
+
+aruco_workshop:
+  dictionary: "DICT_4X4_50"
+  robot_marker_id: 0
+  robot_marker_size_m: 0.16
+  tote_marker_id: 1
+  tote_marker_size_m: 0.10
+  # Extrinsic placeholders (fill after hand-eye & ceiling camera calibration in lab)
+  T_world_global_cam:
+    pos_xyz: [0.65, -0.60, 4.05]
+    rpy_deg: [0.0, 0.0, 0.0]
+  T_head_link_head_cam:
+    pos_xyz: [0.135, 0.0, 0.155]
+    pitch_down_deg: 28.0

@@ -1,0 +1,147 @@
+# Yhand Mini (1号) 实物灵巧手硬件与实验配置 — 对应 A项目（智能产线周转箱搬运）
+# 安全提醒（计划书 5.2 节）：仅使用随附电源和指定连接方式，不带电插拔舵机线，
+# 严禁抓取人体、重物、尖锐物或贵重物品；具体接口/PWM 范围以实际到货版本与官方资料为准。
+
+hardware:
+  device_id: "Yhand-Mini-1号"
+  project: "A"
+  port: "auto"                # "auto" 自动扫描 /dev/ttyUSB* 或 /dev/ttyACM*，也可手动指定如 "/dev/ttyUSB0"
+  baudrate: 9600              # 常见波特率: 9600 或 115200（请以实际到货主控板手册为准）
+  protocol: "ascii_pwm"       # 可选: "ascii_pwm" | "hiwonder_hex" | "dry_run"
+  move_time_ms: 800           # 默认舵机平滑动作时间 (ms)，防止过快冲击堵转
+  timeout_s: 1.0
+
+# 5 路手指舵机通道与安全限位（标准 500–2500 us PWM 标定；实际方向/极性请在标定阶段确认）
+# 注意：所有下发指令都会被强制限幅在 [safe_min, safe_max] 内，防止机械顶死过热堵转
+channels:
+  thumb:
+    id: 1
+    label: "大拇指"
+    open_pos: 1000
+    neutral_pos: 1200
+    safe_min: 800
+    safe_max: 2100
+  index:
+    id: 2
+    label: "食指"
+    open_pos: 1000
+    neutral_pos: 1200
+    safe_min: 800
+    safe_max: 2200
+  middle:
+    id: 3
+    label: "中指"
+    open_pos: 1000
+    neutral_pos: 1200
+    safe_min: 800
+    safe_max: 2200
+  ring:
+    id: 4
+    label: "无名指"
+    open_pos: 1000
+    neutral_pos: 1200
+    safe_min: 800
+    safe_max: 2200
+  pinky:
+    id: 5
+    label: "小指"
+    open_pos: 1000
+    neutral_pos: 1200
+    safe_min: 800
+    safe_max: 2200
+
+# 对应计划书表 4（A项目灵巧手抓握预设）
+# 实际调试时请先用 yhand_driver.py --calibrate 核对每根手指闭合方向，再微调各预设数值
+presets:
+  open:
+    description: "全指张开（安全复位姿态）"
+    move_time_ms: 700
+    positions:
+      thumb: 1000
+      index: 1000
+      middle: 1000
+      ring: 1000
+      pinky: 1000
+
+  power_grasp:
+    description: "整手握持（用于小纸盒等盒状物，五指协同包覆施力）"
+    move_time_ms: 850
+    positions:
+      thumb: 1750
+      index: 1850
+      middle: 1850
+      ring: 1800
+      pinky: 1750
+
+  wrap_cylinder:
+    description: "整手包络握持（用于柱状物，五指均匀环抱贴合曲面）"
+    move_time_ms: 850
+    positions:
+      thumb: 1800
+      index: 1920
+      middle: 1920
+      ring: 1900
+      pinky: 1850
+
+  box_side_grasp:
+    description: "抓箱体侧壁（用于带提手轻质模型，避开提手从侧壁稳定夹持）"
+    move_time_ms: 850
+    positions:
+      thumb: 1680
+      index: 1780
+      middle: 1780
+      ring: 1760
+      pinky: 1720
+
+  pinch_3finger:
+    description: "三指捏取（对照策略：仅拇指+食指+中指捏持，无名指与小指保持张开）"
+    move_time_ms: 800
+    positions:
+      thumb: 1820
+      index: 1880
+      middle: 1860
+      ring: 1050
+      pinky: 1050
+
+  handle_hook:
+    description: "抓提手（可选对照策略：弯曲食/中/无名指勾挂提手，拇指轻锁）"
+    move_time_ms: 800
+    positions:
+      thumb: 1450
+      index: 1980
+      middle: 1980
+      ring: 1950
+      pinky: 1400
+
+# 计划书第 5.1 节 & 表 4 & 附录 C（共 20 次实验标准编排）
+experiment_plan:
+  hold_seconds: 3.0
+  move_distance_cm: 10.0
+  base_trials:
+    - object_class: "小纸盒"
+      strategy_name: "整手握持"
+      preset: "power_grasp"
+      repeats: 5
+    - object_class: "柱状物"
+      strategy_name: "整手包络握持"
+      preset: "wrap_cylinder"
+      repeats: 5
+    - object_class: "带提手轻质模型"
+      strategy_name: "抓箱体侧壁"
+      preset: "box_side_grasp"
+      repeats: 5
+  control_modes:
+    box_pinch:
+      description: "表 4 推荐对比一：小纸盒【整手握持 vs 三指捏取】单变量对照"
+      object_class: "小纸盒(对照)"
+      baseline_label: "小纸盒"
+      strategy_name: "三指捏取(对照策略)"
+      preset: "pinch_3finger"
+      repeats: 5
+    handle_hook:
+      description: "表 4 推荐对比二：带提手轻质模型【抓箱体侧壁 vs 抓提手】单变量对照"
+      object_class: "带提手轻质模型(对照)"
+      baseline_label: "带提手轻质模型"
+      strategy_name: "抓提手(对照策略)"
+      preset: "handle_hook"
+      repeats: 5

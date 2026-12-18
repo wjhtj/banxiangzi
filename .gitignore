@@ -1,0 +1,25 @@
+# Unrelated nested repository
+antigravity2-cn/
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+.DS_Store
+*.swp
+*~
+*.log
+*.tmp
+
+# Redundant intermediate training backups (keep final ibfm_policy.pt & skill_latents.npz)
+checkpoints/kuavo_ibfm/backup_v1/
+checkpoints/kuavo_ibfm/backup_v2/
+checkpoints/kuavo_ibfm/ibfm_best.pt
+checkpoints/kuavo_ibfm/ibfm_latest.pt
+
+# Legacy webm exports (superseded by H.264 mp4 demos)
+experiments/results/*.webm

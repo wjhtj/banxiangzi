@@ -1,0 +1,79 @@
+# Project A: Kuavo Humanoid Visual Recognition and Tote Box Carrying
+# Units: meters (m), radians (rad), seconds (s), kilograms (kg)
+
+scene:
+  xml_path: "scene/kuavo_tote_scene.xml"
+  sim_dt: 0.002
+  control_substeps: 5          # 100 Hz control loop (5 * 0.002s = 0.01s)
+  render_fps: 25
+
+robot:
+  home_pose: [0.0, 0.0, 0.0]   # [x, y, yaw] in world frame
+  stand_base_z: 0.866
+  max_lin_vel: 0.45            # m/s (I-BFM free-floating policy range)
+  max_ang_vel: 0.70            # rad/s
+  carry_max_lin_vel: 0.32      # slower & gentler while carrying tote
+  carry_max_ang_vel: 0.50
+  use_grasp_assist: false      # Pure-physics friction grasping by default
+
+rack:
+  center_xy: [1.65, 0.0]
+  front_x: 1.40
+  upper_shelf_z: 0.82
+  lower_shelf_z: 0.36
+  width_y: 1.14
+  depth_x: 0.50
+
+workbench:
+  center_xy: [0.0, -1.65]
+  front_y: -1.35
+  top_z: 0.80
+  place_zone_center: [0.0, -1.55, 0.80]
+  place_zone_yaw: -1.5707963   # -90 deg (robot faces -Y)
+  place_zone_half_xy: [0.24, 0.20]  # target zone half-extents (X, Y) in world frame
+
+tote:
+  # Box local dimensions: depth (X) = 0.24m, grasp-span width (Y) = 0.32m, height (Z) = 0.16m
+  size_xyz: [0.24, 0.32, 0.16]
+  nominal_pose: [1.56, 0.0, 0.90, 0.0]  # [x, y, z, yaw]
+  mass_kg: 1.2
+
+perception:
+  image_width: 640
+  image_height: 480
+  primary_camera: "head_camera"
+  aux_camera: "shelf_aux_camera"
+  # HSV thresholds for blue tote box (OpenCV H in [0,179], S,V in [0,255])
+  hsv_lower: [95, 90, 50]
+  hsv_upper: [132, 255, 255]
+  min_mask_pixels: 250
+  shelf_z_min: 0.825           # Reject shelf deck points
+  shelf_z_max: 1.15
+  top_surface_band: 0.045      # Top 4.5 cm of box cloud for clean OBB fit
+  grasp_side_offset: 0.005     # Slight inward offset from outer box side for palm center
+
+planning:
+  rack_standoff_dist: 0.42     # Distance from box center to robot base_link along approach axis
+  rack_min_stand_x: 0.85       # Safety clamp so robot stays clear of rack front
+  rack_max_stand_x: 1.15
+  workbench_stand_pose: [0.0, -1.13, -1.5707963]
+  corridor_waypoint: [0.65, -0.45]
+  pre_grasp_clearance: 0.095   # Lateral clearance outside each box side before closing
+  squeeze_penetration: 0.032   # Balanced pure-physics clamping force (stays inside wrist 14.1 Nm limit)
+  lift_height: 0.16            # Commanded lift (yields ~13-14 cm actual box lift; spec: 10-15 cm)
+  retreat_dist: 0.28           # Step back distance from rack / workbench
+  place_hover_height: 0.12     # Hover above workbench before lowering
+
+verification:
+  drop_z_margin: 0.10          # Dynamic bipedal carry vertical envelope
+  max_tilt_deg: 30.0           # Dynamic free-base carry tilt threshold (still far below 56 deg tip-over)
+  place_pos_tol_m: 0.10        # Max XY error from CHECK_POSITION center
+  place_yaw_tol_deg: 20.0      # Max yaw error on workbench
+
+trials:
+  num_trials: 10
+  seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+  # Perturbation ranges relative to nominal tote pose on upper shelf
+  perturb_x: [-0.04, 0.05]     # meters along rack depth
+  perturb_y: [-0.14, 0.14]     # meters along rack width
+  perturb_yaw_deg: [-22.0, 22.0]  # degrees yaw perturbation
